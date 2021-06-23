@@ -7,7 +7,7 @@ QuickNA is based upon two concepts: Entities and Behaviors.
 - Entities are objects that have an ID. You extend from the base Entity class to create more complex entities with fields and properties. You'll notice that entities do not update on their own.
 - Behaviors are essentially methods that run every tick in your game. To make your entities do things, you must create behaviors for them, and there can be different behaviors doing different things to an entity - this lets you separate logic in your game in a clear manner (and, in the future, mix & match behaviors).
 
-What if I want an entity that moves? Well, code conveys more than English in less characters.
+What if I want an entity that moves and can respond to keyboard input? Well, code conveys more than English in less characters.
 
 Start off by creating a class that derives from Entity:
 ```cs
@@ -15,6 +15,12 @@ public class MovingEntity : Entity
 {
     public Vector2 Position;
     public Vector2 Velocity;
+
+    public MovingEntity(Vector2 position, Vector2 velocity)
+    {
+        Position = position;
+        Velocity = velocity;
+    }
 }
 ```
 MovingEntity doesn't do anything on its own. Let's create a behavior for it:
@@ -23,11 +29,26 @@ public class MovingBehavior : QueryBehavior<MovingEntity>
 {
     public void Update(MovingEntity entity)
     {
+        Vector2 velocityChange = default;
+
+        if (InputBehavior.IsKeyPressed(Keys.D))
+            velocityChange.X = 3;
+        else if (InputBehavior.IsKeyPressed(Keys.A))
+            velocityChange.X = -3;
+
+        if (InputBehavior.IsKeyPressed(Keys.W))
+            velocityChange.Y = -3;
+        else if (InputBehavior.IsKeyPressed(Keys.S))
+            velocityChange.Y = 3;
+
+        entity.Velocity = velocityChange;
         entity.Position += entity.Velocity;
     }
 }
 ```
 That's practically all the code we need. Just like in ECS, Entities themselves will not do anything except store data (instead of components, just fields and properties). You can have methods on an Entity too, but naturally it is up to behaviors to call them. It's generally better to have more logic in behaviors than in entities.
+
+`InputBehavior` is actually a built-in behavior QuickNA has that is responsible for allowing you to respond to input easily.
 
 To make your game rely on QuickNA, you must add references to FNA and the QuickNA dlls. Once that's done, you must create the main file for your game.
 
@@ -154,9 +175,23 @@ public class MovingEntity : Entity
     public Vector2 Position;
     public Vector2 Velocity;
 
+    public MovingEntity(Vector2 position, Vector2 velocity)
+    {
+        Position = position;
+        Velocity = velocity;
+    }
+
     public override void Draw()
     {
         MyGame.MainLayer.Render(Assets<Texture2D>.Get("Square"), Position, null, Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None);
     }
 }
+```
+
+# Testing it out
+All we need to do now is to actually spawn in a `MovingEntity` into the world. We'll be a bit lazy here, and spawn it directly in `RegisterBehaviors`, but in practice you'd create a standalone behavior to handle your game's startup.
+
+Move back to `MyGame.RegisterBehaviors` and add this code at the end:
+```cs
+World.SpawnEntity(new MovingEntity(ScreenSize / 2f, Vector2.Zero)); // Spawn a MovingEntity at the center of the window
 ```
