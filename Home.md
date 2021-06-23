@@ -134,6 +134,6 @@ Now that we have a RenderLayer, we need to load the sprite for our moving entiti
 ## Loading content
 QuickNA comes with a simple asset loading system you can leverage. The loading system is based on objects called Loaders, which listen to specific file extensions in your content directory, and spit out an asset for each matched file.
 
-For example, QuickNA automatically registers a loader that loads `Texture2D` objects from `.png` files and stores them. This means that our `Square.png` is already being automatically loaded by QuickNA, but how do we access it? The answer is `Assets<T>`. It is a generic class which stores items of the type `T`, allowing you to retrieve them by name, and to add new assets to it. QuickNA automatically loads all png files into `Assets<Texture2D>`, with each entry having its file name without the extension as a key.
+For example, QuickNA automatically registers a loader that loads `Texture2D` objects from `.png` files and stores them. This means that our `Square.png` is already being automatically loaded by QuickNA, but how do we access it? The answer is `Assets<T>`. It is a generic class which stores items of the type `T`, allowing you to retrieve them by key, and to add new assets to it. QuickNA automatically loads all png files into `Assets<Texture2D>`, with each entry having its file name without the extension as a key.
 
 In other words, we can get our texture using `Assets<Texture2D>.Get("Square")`.
