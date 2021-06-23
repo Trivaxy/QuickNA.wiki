@@ -195,3 +195,9 @@ Move back to `MyGame.RegisterBehaviors` and add this code at the end:
 ```cs
 World.SpawnEntity(new MovingEntity(ScreenSize / 2f, Vector2.Zero)); // Spawn a MovingEntity at the center of the window
 ```
+
+And now, if you launch your game, you can see our little square moving around responding to keyboard input:
+
+[![e0qqnbyEnKd22e21c6f5b5f4af.gif](https://s6.gifyu.com/images/e0qqnbyEnKd22e21c6f5b5f4af.gif)](https://gifyu.com/image/ASsg)
+
+That's pretty much the majority of QuickNA in one page. There's other things to cover, but the source is well documented if you need anything. There'll probably be other pages soon.
