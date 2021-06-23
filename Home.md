@@ -143,3 +143,20 @@ In other words, we can get our texture using `Assets<Texture2D>.Get("Square")`. 
 P.S. The loading system is extensible. You can define and register your own loaders, but that's something we'll cover later.
 
 P.P.S The loading system in QuickNA supports hot asset reloading! If you modify `Square.png` on disk while the game is running, the loading system detects the change and reloads the texture, so the changes immediately appear.
+
+## Drawing
+Drawing is super simple. `Entity` contains one overridable method, `Draw`, which we will use. 
+
+Let's move back to our `MovingEntity` class and make it draw:
+```cs
+public class MovingEntity : Entity
+{
+    public Vector2 Position;
+    public Vector2 Velocity;
+
+    public override void Draw()
+    {
+        MyGame.MainLayer.Render(Assets<Texture2D>.Get("Square"), Position, null, Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None);
+    }
+}
+```
