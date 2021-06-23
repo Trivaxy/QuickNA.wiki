@@ -5,5 +5,119 @@ QuickNA is based upon two concepts: Entities and Behaviors.
 - Entities are objects that have an ID. You extend from the base Entity class to create more complex entities with fields and properties. You'll notice that entities do not update on their own.
 - Behaviors are essentially methods that run every tick in your game. To make your entities do things, you must create behaviors for them, and there can be different behaviors doing different things to an entity - this lets you separate logic in your game in a clear manner (and, in the future, mix & match behaviors).
 
+What if I want an entity that moves? Well, code conveys more than English in less characters.
 
- 
+Start off by creating a class that derives from Entity:
+```cs
+public class MovingEntity : Entity
+{
+    public Vector2 Position;
+    public Vector2 Velocity;
+}
+```
+MovingEntity doesn't do anything on its own. Let's create a behavior for it:
+```cs
+public class MovingBehavior : QueryBehavior<MovingEntity>
+{
+    public void Update(MovingEntity entity)
+    {
+        entity.Position += entity.Velocity;
+    }
+}
+```
+That's practically all the code we need. Just like in ECS, Entities themselves will not do anything except store data (instead of components, just fields and properties). You can have methods on an Entity too, but naturally it is up to behaviors to call them. It's generally better to have more logic in behaviors than in entities.
+
+To make your game rely on QuickNA, you must add references to FNA and the QuickNA dlls. Once that's done, you must create the main file for your game.
+
+Instead of inheriting from FNA's `Game` class, you must inherit from QuickNA's `QGame` class.
+```cs
+public class MyGame : QGame
+{
+    public static Vector2 ScreenSize = new Vector2(600, 700);
+
+    // You must create a constructor that calls the base QGame constructor
+    // The QGame constructor sets up the window, GraphicsDeviceManager and sets the root content directory.
+    public MyGame() : base((int)ScreenSize.X, (int)ScreenSize.Y, false, true) { }
+
+    public static void Main(string[] args)
+    {
+        using (MyGame game = new MyGame())
+            game.Run();
+    }
+}
+```
+
+Your game class will be able to override 3 new methods: `RegisterBehaviors`, `RegisterRenderLayers` and `RegisterLoaders`.
+
+Right now, `RegisterBehaviors` is relevant. We can register our earlier `MovingBehavior` like so:
+```cs
+public class MyGame : QGame
+{
+    public static Vector2 ScreenSize = new Vector2(600, 700);
+
+    public MyGame() : base((int)ScreenSize.X, (int)ScreenSize.Y, false, true) { }
+
+    public static void Main(string[] args)
+    {
+        using (MyGame game = new MyGame())
+            game.Run();
+    }
+
+    protected override void RegisterBehaviors()
+    {
+        World.RegisterBehavior(new MovingBehavior()); // Done! MovingBehavior will run every update.
+    }
+}
+```
+QuickNA's `World` class acts as the basis for most of your game's logic. It runs all behaviors, stores all entities, has methods for spawning, killing, querying them and so on.
+
+## Drawing
+Alright, now we have a `MovingEntity` class that represents entities which move, and we defined its respective behavior alongside it. How do we actually display the entity?
+
+QuickNA hides FNA's `SpriteBatch` from direct access by you - everything is done through `RenderLayer`s.
+
+A `RenderLayer` is basically a canvas that can be drawn on (for those familiar with the terminology, a wrapper over render targets). RenderLayers can be ordered explicitly, so for example, you can have a RenderLayer for your game's background, one in front of it for tiles, another one for particles, etc.
+
+Just like with behaviors, you must create RenderLayers yourself and register them when your game loads. It's actually simple... if not for the obnoxiously long constructor, but QuickNA is all about giving you control.
+
+This is where `RegisterRenderLayers` becomes relevant. Let's make one layer for our moving entities and register it.
+```cs
+public class MyGame : QGame
+{
+    public static Vector2 ScreenSize = new Vector2(600, 700);
+    public static RenderLayer MainLayer; // Our RenderLayer
+
+    public MyGame() : base((int)ScreenSize.X, (int)ScreenSize.Y, false, true) { }
+
+    public static void Main(string[] args)
+    {
+        using (MyGame game = new MyGame())
+            game.Run();
+    }
+
+    protected override void RegisterBehaviors()
+    {
+        World.RegisterBehavior(new MovingBehavior());
+    }
+
+    protected override void RegisterRenderLayers()
+    {
+        MainLayer = new RenderLayer(
+                SpriteSortMode.Deferred,
+                BlendState.AlphaBlend,
+                SamplerState.PointClamp,
+                DepthStencilState.Default,
+                null,
+                null,
+                null,
+                Matrix.Identity,
+                Color.Black,
+                1200,
+                800,
+                GraphicsDevice
+                );
+
+        RenderRegistry.RegisterLayer("Main", MainLayer); // Done! Our layer is now functional
+    }
+}
+```
