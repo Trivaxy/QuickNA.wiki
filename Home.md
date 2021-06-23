@@ -121,3 +121,10 @@ public class MyGame : QGame
     }
 }
 ```
+You'll notice we pass in a name, `"Main"`, when we register our RenderLayer. That name is the unique name to register it with, and it is used when registering RenderLayers after or before other layers, for example, we can register a tile layer behind the main layer like so:
+```cs
+RenderRegistry.RegisterLayerBehind("Tiles", TileLayer, "Main");
+```
+There is also a respective `RegisterLayerAfter` method.
+
+**Make sure to store a reference to your RenderLayers somewhere.** The RenderRegistry will not expose registered layers.
