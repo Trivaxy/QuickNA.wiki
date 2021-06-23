@@ -1,6 +1,8 @@
 # Tutorial on most of QuickNA
 As described in the homepage, QuickNA is a wrapper around FNA. Its architecture is a bit of an odd mix between object oriented programming and entity-component systems.
 
+This tutorial page will teach you the majority of what QuickNA does.
+
 QuickNA is based upon two concepts: Entities and Behaviors.
 - Entities are objects that have an ID. You extend from the base Entity class to create more complex entities with fields and properties. You'll notice that entities do not update on their own.
 - Behaviors are essentially methods that run every tick in your game. To make your entities do things, you must create behaviors for them, and there can be different behaviors doing different things to an entity - this lets you separate logic in your game in a clear manner (and, in the future, mix & match behaviors).
@@ -136,4 +138,8 @@ QuickNA comes with a simple asset loading system you can leverage. The loading s
 
 For example, QuickNA automatically registers a loader that loads `Texture2D` objects from `.png` files and stores them. This means that our `Square.png` is already being automatically loaded by QuickNA, but how do we access it? The answer is `Assets<T>`. It is a generic class which stores items of the type `T`, allowing you to retrieve them by key, and to add new assets to it. QuickNA automatically loads all png files into `Assets<Texture2D>`, with each entry having its file name without the extension as a key.
 
-In other words, we can get our texture using `Assets<Texture2D>.Get("Square")`.
+In other words, we can get our texture using `Assets<Texture2D>.Get("Square")`. Neat, right? It required basically no effort on our part. There's even a built in loader that loads all `.wav` files into `Assets<SoundEffect>`.
+
+P.S. The loading system is extensible. You can define and register your own loaders, but that's something we'll cover later.
+
+P.P.S The loading system in QuickNA supports hot asset reloading! If you modify `Square.png` on disk while the game is running, the loading system detects the change and reloads the texture, so the changes immediately appear.
