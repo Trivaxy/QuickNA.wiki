@@ -5,9 +5,9 @@ This tutorial page will teach you the majority of what QuickNA does.
 
 QuickNA is based upon two concepts: Entities and Behaviors.
 - Entities are objects that have an ID. You extend from the base Entity class to create more complex entities with fields and properties. You'll notice that entities do not update on their own.
-- Behaviors are essentially methods that run every tick in your game. To make your entities do things, you must create behaviors for them, and there can be different behaviors doing different things to an entity - this lets you separate logic in your game in a clear manner (and, in the future, mix & match behaviors).
+- Behaviors are essentially methods that run every tick in your game (or at startup). To make your entities do things, you must create behaviors for them, and there can be different behaviors doing different things to an entity - this lets you separate logic in your game in a clear manner (and, in the future, mix & match behaviors). Behaviors don't have to be tied to entities, and can just run on their own in a global context.
 
-What if I want an entity that moves and can respond to keyboard input? Well, code conveys more than English in less characters.
+Let's start things off simple. What if we want an entity that moves and can respond to keyboard input? Well, code conveys more than English in less characters.
 
 Start off by creating a class that derives from Entity:
 ```cs
@@ -70,9 +70,9 @@ public class MyGame : QGame
 }
 ```
 
-Your game class will be able to override 3 new methods: `RegisterBehaviors`, `RegisterRenderLayers` and `RegisterLoaders`.
+Your game class will be able to override 2 new methods: `Setup` and `RegisterLoaders`.
 
-Right now, `RegisterBehaviors` is relevant. We can register our earlier `MovingBehavior` like so:
+Right now, `Setup` is relevant. We can register our earlier `MovingBehavior` like so:
 ```cs
 public class MyGame : QGame
 {
@@ -86,7 +86,7 @@ public class MyGame : QGame
             game.Run();
     }
 
-    protected override void RegisterBehaviors()
+    protected override void Setup()
     {
         World.RegisterBehavior(new MovingBehavior()); // Done! MovingBehavior will run every update.
     }
@@ -103,7 +103,7 @@ A `RenderLayer` is basically a canvas that can be drawn on (for those familiar w
 
 Just like with behaviors, you must create RenderLayers yourself and register them when your game loads. It's actually simple... if not for the obnoxiously long constructor, but QuickNA is all about giving you control.
 
-This is where `RegisterRenderLayers` becomes relevant. Let's make one layer for our moving entities and register it.
+Let's make one layer for our moving entities and register it, which can also be done in `Setup`.
 ```cs
 public class MyGame : QGame
 {
@@ -118,13 +118,10 @@ public class MyGame : QGame
             game.Run();
     }
 
-    protected override void RegisterBehaviors()
+    protected override void Setup()
     {
         World.RegisterBehavior(new MovingBehavior());
-    }
 
-    protected override void RegisterRenderLayers()
-    {
         MainLayer = new RenderLayer(
                 SpriteSortMode.Deferred,
                 BlendState.AlphaBlend,
@@ -189,9 +186,9 @@ public class MovingEntity : Entity
 ```
 
 # Testing it out
-All we need to do now is to actually spawn in a `MovingEntity` into the world. We'll be a bit lazy here, and spawn it directly in `RegisterBehaviors`, but in practice you'd create a standalone behavior to handle your game's startup.
+All we need to do now is to actually spawn in a `MovingEntity` into the world. We'll be a bit lazy here, and spawn it directly in `Setup`, but in practice you'd create a standalone behavior to handle your game's startup.
 
-Move back to `MyGame.RegisterBehaviors` and add this code at the end:
+Move back to `Setup` and add this code at the end:
 ```cs
 World.SpawnEntity(new MovingEntity(ScreenSize / 2f, Vector2.Zero)); // Spawn a MovingEntity at the center of the window
 ```
