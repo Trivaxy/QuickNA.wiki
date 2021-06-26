@@ -27,7 +27,7 @@ MovingEntity doesn't do anything on its own. Let's create a behavior for it:
 ```cs
 public class MovingBehavior : QueryBehavior<MovingEntity>
 {
-    public void Update(MovingEntity entity)
+    public override void UpdateEntity(MovingEntity entity)
     {
         Vector2 velocityChange = default;
 
