@@ -1,3 +1,5 @@
+(If you know what an ECS is, you can skip this page and read [this one](https://github.com/Trivaxy/QuickNA/wiki/QuickNA's-ECS))
+
 In game development, there's a lot of different architectures you can go with that dictate how your game is structured. One of the most common is OOP, or object-oriented programming. For some games, OOP is very intuitive as game objects can extend other game objects to form an "is a" relationship. It's natural to say that an `Arrow` is a `Projectile`, which is in turn an `Entity`.
 
 As your game grows and the amount of behaviors entities can exhibit in your game increases, you might notice that OOP starts falling a bit short. While this is usually circumventable by being smart about how you construct your inheritance tree, it's important you balance the time between developing your game and making sure the code behind it is sustainable.
