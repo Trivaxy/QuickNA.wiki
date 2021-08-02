@@ -59,7 +59,8 @@ entity.Destroy(); // bye bye!
 # GameSystem and Dispatcher
 GameSystem is an abstract class you extend in order to create your own systems. Using `GameSystem`, you can implement your game logic.
 
-GameSystems have a `Query` method that returns a set of entities that have the components you request.
+GameSystems have a `Query` method that returns a set of entities that have the components you request. They also come with a `Playground` property that dictates what playground they belong to, which you can use to spawn entities from within the system.
+
 ```cs
 public class MoveSystem : GameSystem
 {
@@ -98,10 +99,20 @@ public class BigSystem : GameSystem
 }
 ```
 
-To make your systems actually run, you must add them to a Dispatcher. Dispatchers handle running all your systems in the order that they were registered, and dispatchers must also be tied to a playground. QuickNA comes with a default dispatcher next to the default playground that you can register systems to.
+To make your systems actually run, you must add them to a Dispatcher. Dispatchers handle running all your systems in the order that they were registered, and dispatchers must also be tied to a playground. QuickNA comes with a default dispatcher next to the default playground that you can register systems to, and it is also dispatched every game update on your behalf.
 ```cs
 dispatcher.Add(new CollisionSystem());
 dispatcher.Add(new MoveSystem());
 dispatcher.Add(new GameOverSystem());
-// Dispatchers call systems in order! CollisionSystem is ran first, then MoveSystem, then GameOverSystem.
+dispatcher.Dispatch(); // Dispatchers call systems in order! CollisionSystem is ran first, then MoveSystem, then GameOverSystem
 ```
+
+You can set systems to only run once when the dispatcher starts up using `Dispatcher.AddStartup`. The default dispatcher runs startup systems on your behalf. Startup systems, like normal systems, also run in the order they were registered.
+```cs
+dispatcher.AddStartup(new StatsInitializationSystem());
+dispatcher.AddStartup(new ServerStartSystem());
+dispatcher.AddStartup(new LevelSetupSystem());
+```
+
+# Internals
+You don't need to read this part, but if you're a nerd, it gives some insight on how QuickNA's ECS works.
