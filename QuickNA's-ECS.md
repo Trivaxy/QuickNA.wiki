@@ -116,3 +116,5 @@ dispatcher.AddStartup(new LevelSetupSystem());
 
 # Internals
 You don't need to read this part, but if you're a nerd, it gives some insight on how QuickNA's ECS works.
+
+(todo lol)
